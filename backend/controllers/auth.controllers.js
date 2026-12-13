@@ -67,3 +67,7 @@ export const signUp = async (req, res) => {
       .json({ error: error.message || "Internal server error" });
   }
 };
+export const me = async (req, res) => {
+    const user  = req.user;
+    return res.json(user)
+};
