@@ -149,8 +149,8 @@ export const updateUser = async (req, res) => {
     if (!user) {
       return res.status(400).json({ error: "User not found." });
     }
-   
-    const validPassword = await  bcrypt.compare(currentPassword, user.password);
+
+    const validPassword = await bcrypt.compare(currentPassword, user.password);
     if (!validPassword) {
       return res.status(400).json({ error: "Incorrect Password" });
     }
@@ -168,6 +168,32 @@ export const updateUser = async (req, res) => {
     res.status(200).json(user);
   } catch (error) {
     console.error("error in update user", error.message);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const getSuggestedUser = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const userFollowedByme = await User.findById(userId).select("following");
+    const users = await User.aggregate([
+      {
+        $match: {
+          _id: { $ne: userId },
+        },
+      },
+      {
+        $sample: { size: 10 },
+      },
+    ]);
+    const suggestedUser = users
+      .filter((user) => !userFollowedByme.following.includes(user._id))
+      .slice(0, 4);
+      suggestedUser.forEach((user)=>user.password = null)
+      
+    return res.status(200).json(suggestedUser);
+  } catch (error) {
+    console.error("error in suggested users", error.message);
     res.status(500).json({ error: "Internal server error" });
   }
 };

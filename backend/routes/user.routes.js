@@ -2,6 +2,7 @@ import { Router } from "express";
 import { protectedRoute } from "../middleware/protectRoute.js";
 import {
   followUnFollowUser,
+  getSuggestedUser,
   getUserProfile,
   updateCoverImage,
   updateProfileImage,
@@ -23,5 +24,6 @@ router.post(
   upload.single("image"),
   updateCoverImage,
 );
-router.put("/update",protectedRoute,updateUser);
+router.put("/update", protectedRoute, updateUser);
+router.get("/suggested", protectedRoute, getSuggestedUser);
 export default router;
