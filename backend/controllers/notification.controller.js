@@ -1,6 +1,6 @@
 import Notification from "../models/notification.model";
 
-const getNotification = async (req, res) => {
+export const getNotification = async (req, res) => {
   try {
     const user = req.user;
     const notifications = await Notification.find({ to: user._id }).populate({
@@ -21,7 +21,7 @@ const getNotification = async (req, res) => {
     });
   }
 };
-const deleteNotification = async (req, res) => {
+export const deleteNotification = async (req, res) => {
   const user = req.user;
   try {
     await Notification.deleteMany({ to: user._id });
