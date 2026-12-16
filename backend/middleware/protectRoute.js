@@ -3,7 +3,7 @@ import User from "../models/user.model";
 import { isNamedExportBindings } from "typescript";
 export const protectedRoute = async (req, res, next) => {
   try {
-    console.log(req.cookies)
+
     const token = req.cookies.jwt;
     if (!token) {
       res.status(401).json({ error: "Unathorized no token provided" });

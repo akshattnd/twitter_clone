@@ -70,7 +70,7 @@ export const signUp = async (req, res) => {
 export const login = async (req, res) => {
   try {
     const { username, password } = req.body;
-    console.log(username,password)
+  // console.log(username, password);
     // check existing user
     const existingUser = await User.findOne({ username });
     if (!existingUser) {
