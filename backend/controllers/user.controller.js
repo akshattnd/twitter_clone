@@ -2,7 +2,7 @@ import { collapseTextChangeRangesAcrossMultipleVersions } from "typescript";
 import cloudinary from "../config/cloudinary.js";
 import Notification from "../models/notification.model.js";
 import User from "../models/user.model.js";
-
+import bcrypt from "bcryptjs";
 export const getUserProfile = async (req, res) => {
   try {
     const { username } = req.params;
@@ -96,6 +96,78 @@ export const updateProfileImage = async (req, res) => {
     });
   } catch (error) {
     console.error("Error in updating Profile image", error.message);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const updateCoverImage = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No image provided" });
+    }
+    const user = req.user;
+    const coverImg = user.coverImg;
+
+    const result = await new Promise((resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream({ folder: "twitter_clone" }, (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        })
+        .end(req.file.buffer);
+    });
+    if (coverImg) {
+      // destory it
+      const imgUrl = `twitter_clone/${coverImg.split("/").pop().split(".")[0]}`;
+
+      await cloudinary.uploader.destroy(imgUrl);
+    }
+    user.coverImg = result.secure_url;
+    await user.save();
+    return res.status(200).json({
+      message: "Image uploaded",
+      coverImg: user.coverImg,
+    });
+  } catch (error) {
+    console.error("Error in updating coverImage image", error.message);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+export const updateUser = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const {
+      fullname,
+      email,
+      username,
+      link,
+      bio,
+      currentPassword,
+      newPassword,
+    } = req.body;
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(400).json({ error: "User not found." });
+    }
+   
+    const validPassword = await  bcrypt.compare(currentPassword, user.password);
+    if (!validPassword) {
+      return res.status(400).json({ error: "Incorrect Password" });
+    }
+    if (newPassword) {
+      const hash = await bcrypt.hash(newPassword, 10);
+      user.password = hash;
+    }
+    user.bio = bio || user.bio;
+    user.email = email || user.email;
+    user.link = link || user.link;
+    user.fullname = fullname || user.fullName;
+    user.username = username || user.username;
+    await user.save();
+    user.password = null;
+    res.status(200).json(user);
+  } catch (error) {
+    console.error("error in update user", error.message);
     res.status(500).json({ error: "Internal server error" });
   }
 };
