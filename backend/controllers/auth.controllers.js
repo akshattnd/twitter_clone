@@ -67,3 +67,56 @@ export const signUp = async (req, res) => {
       .json({ error: error.message || "Internal server error" });
   }
 };
+export const login = async (req, res) => {
+  try {
+    const { username, password } = req.body;
+  // console.log(username, password);
+    // check existing user
+    const existingUser = await User.findOne({ username });
+    if (!existingUser) {
+      res.status(400).json({ error: "User not found" });
+    }
+    // compare password
+    const validPassword = await bcrypt.compare(password, existingUser.password);
+    if (!validPassword) {
+      res.status(400).json({ error: "Incorrect password" });
+    }
+    // generate token
+    const token = jwt.sign(
+      { userId: existingUser._id },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "15d",
+      },
+    );
+    // set cookies
+
+    res.cookie("jwt", token, {
+      maxAge: 15 * 24 * 60 * 60 * 1000, //MS
+      httpOnly: true, // prevent XSS attacks cross-site scripting attacks
+      sameSite: "strict", // CSRF attacks cross-site request forgery attacks
+      secure: process.env.NODE_ENV !== "development",
+    });
+    // send user
+    const user = await User.findById(existingUser._id).select("-password");
+    res.status(200).json(user);
+  } catch (error) {
+    res
+      .status(error.statusCode || 500)
+      .json({ error: error.message || "Internal server error" });
+  }
+};
+export const me = async (req, res) => {
+  const user = req.user;
+  return res.json(user);
+};
+export const logout = (req, res) => {
+  try {
+    res.clearCookie("jwt");
+    res.status(200).json({ success: true });
+  } catch (error) {
+    res
+      .status(error.statusCode || 500)
+      .json({ error: error.message || "Internal server error" });
+  }
+};
