@@ -161,7 +161,7 @@ export const updateUser = async (req, res) => {
     user.bio = bio || user.bio;
     user.email = email || user.email;
     user.link = link || user.link;
-    user.fullname = fullname || user.fullName;
+    user.fullName = fullname || user.fullName;
     user.username = username || user.username;
     await user.save();
     user.password = null;
@@ -189,8 +189,8 @@ export const getSuggestedUser = async (req, res) => {
     const suggestedUser = users
       .filter((user) => !userFollowedByme.following.includes(user._id))
       .slice(0, 4);
-      suggestedUser.forEach((user)=>user.password = null)
-      
+    suggestedUser.forEach((user) => (user.password = null));
+
     return res.status(200).json(suggestedUser);
   } catch (error) {
     console.error("error in suggested users", error.message);
