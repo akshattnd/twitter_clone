@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
-const userSchema = mongoose.Schema({
+const userSchema = {
   type: mongoose.Schema.Types.ObjectId,
   ref: "User",
   required: true,
-});
+};
 const postSchema = new mongoose.Schema({
   user: userSchema,
   text: {
