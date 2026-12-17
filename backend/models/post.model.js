@@ -7,7 +7,7 @@ const userSchema = {
 const postSchema = new mongoose.Schema({
   user: userSchema,
   text: {
-    type: String,
+    type: String, 
   },
   img: {
     type: String,
