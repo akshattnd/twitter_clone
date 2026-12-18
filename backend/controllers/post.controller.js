@@ -9,10 +9,10 @@ export const getAllPosts = async (req, res) => {
     const posts = await Post.find()
       .sort({ createdAt: -1 })
       .populate({
-        path: "User",
+        path: "user",
         select: "-password",
       })
-      .populate({ path: "comment.user", select: "-password" });
+      .populate({ path: "comments.user", select: "-password" });
 
     return res.status(200).json(posts);
   } catch (error) {
@@ -157,6 +157,28 @@ export const getUserPosts = async (req, res) => {
     res.status(200).json(post);
   } catch (error) {
     console.log("error in getUserPosts", error.message);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+export const commentOnPost = async (req, res) => {
+  const { id: postId } = req.params;
+  const userId = req.user._id;
+  const { text } = req.body;
+  try {
+    if (!text) {
+      res.status(400).json({ error: "Text is required" });
+    }
+    const post = await Post.findById(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    const comment = { text, user: userId };
+    post.comments.push(comment);
+    await post.save();
+    
+    return res.status(200).json(post);
+  } catch (error) {
+    console.error("Error on comment post", error.message);
     res.status(500).json({ error: "Internal server error" });
   }
 };
