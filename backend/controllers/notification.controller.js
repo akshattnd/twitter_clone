@@ -25,6 +25,8 @@ export const deleteNotification = async (req, res) => {
   const user = req.user;
   try {
     await Notification.deleteMany({ to: user._id });
+
+    res.status(200).json({ message: "Notifiction deleted" });
   } catch (error) {
     console.error("Delete notification error", error.message);
     res.status(500).json({
@@ -42,11 +44,9 @@ export const deleteSingalNotification = async (req, res) => {
       return res.status(404).json({ error: "Notification not found" });
     }
     if (notification.to.toString() !== userId.toString()) {
-      return res
-        .status(401)
-        .json({
-          error: "You don't have permission to delete this notification.",
-        });
+      return res.status(401).json({
+        error: "You don't have permission to delete this notification.",
+      });
     }
     await Notification.findByIdAndDelete(id);
     return res.json({ message: "success" });
