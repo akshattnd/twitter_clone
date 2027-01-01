@@ -15,7 +15,7 @@ import LoadingSpinner from "./components/common/LoadingSpinner";
 
 import "./App.css"
 function App() {
-  const authUser = {};
+  const authUser = false;
   return (
     <div className="flex max-w-6xl mx-auto">
       {/* Common component, bc it's not wrapped with Routes */}
