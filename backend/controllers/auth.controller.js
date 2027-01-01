@@ -74,12 +74,12 @@ export const login = async (req, res) => {
     // check existing user
     const existingUser = await User.findOne({ username });
     if (!existingUser) {
-      res.status(400).json({ error: "User not found" });
+     return res.status(400).json({ error: "User not found" });
     }
     // compare password
     const validPassword = await bcrypt.compare(password, existingUser.password);
     if (!validPassword) {
-      res.status(400).json({ error: "Incorrect password" });
+       return res.status(400).json({ error: "Incorrect password" });
     }
     // generate token
     const token = jwt.sign(
