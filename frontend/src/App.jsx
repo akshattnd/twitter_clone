@@ -13,9 +13,30 @@ import { Toaster } from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
 import LoadingSpinner from "./components/common/LoadingSpinner";
 
-import "./App.css"
+import "./App.css";
 function App() {
-  const authUser = false;
+  const { data: authUser } = useQuery({
+    queryKey: ["auth"],
+    queryFn: async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await res.json();
+        return data;
+      } catch (error) {
+        console.error(error);
+        throw error;
+      }
+    },
+  });
+  // const authUser = false;
+
   return (
     <div className="flex max-w-6xl mx-auto">
       {/* Common component, bc it's not wrapped with Routes */}

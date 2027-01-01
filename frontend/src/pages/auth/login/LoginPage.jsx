@@ -25,7 +25,7 @@ const LoginPage = () => {
           body: JSON.stringify({ username, password }),
         });
         const data = await res.json();
-
+        console.log(data)
         if (!res.ok) throw new Error(data.error);
         return data;
       } catch (error) {
@@ -34,7 +34,7 @@ const LoginPage = () => {
       }
     },
     onError(error) {
-      toast(error.message);
+      console.error(error);
     },
     onSuccess(data) {
       toast("user Login successfully");
